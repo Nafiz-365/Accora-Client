@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, {
+    useState,
+    useEffect,
+    useMemo,
+    useCallback,
+    lazy,
+    Suspense,
+} from 'react';
 import './App.css';
 import {
     Sun,
@@ -87,7 +94,7 @@ const SmartAccountingManager = () => {
     };
 
     // Load all user data from API
-    const loadUserData = async () => {
+    const loadUserData = useCallback(async () => {
         if (!getToken()) return;
 
         try {
@@ -95,7 +102,7 @@ const SmartAccountingManager = () => {
 
             // Always try to seed missing default accounts
             console.log(
-                `Found ${accountsData.length} existing accounts, checking for missing defaults...`
+                `Found ${accountsData.length} existing accounts, checking for missing defaults...`,
             );
             try {
                 const seedResult = await accountsAPI.seedDefaults();
@@ -113,7 +120,7 @@ const SmartAccountingManager = () => {
                 accountsData.map((acc) => ({
                     ...acc,
                     balance: acc.balance || 0,
-                }))
+                })),
             );
 
             // Load journal entries
@@ -134,7 +141,7 @@ const SmartAccountingManager = () => {
                 handleLogout();
             }
         }
-    };
+    }, []);
 
     useEffect(() => {
         const checkAuth = async () => {
@@ -152,7 +159,7 @@ const SmartAccountingManager = () => {
             }
         };
         checkAuth();
-    }, []);
+    }, [loadUserData]);
 
     const [newEntry, setNewEntry] = useState({
         date: new Date().toISOString().split('T')[0],
@@ -282,7 +289,7 @@ const SmartAccountingManager = () => {
 
         if (!validateEntry(newEntry)) {
             alert(
-                'Validation Error: Please ensure Debits equal Credits, you have at least 2 lines, and all required fields are filled.'
+                'Validation Error: Please ensure Debits equal Credits, you have at least 2 lines, and all required fields are filled.',
             );
             return;
         }
@@ -304,10 +311,12 @@ const SmartAccountingManager = () => {
                 // UPDATE LOGIC: Update via API
                 const updated = await journalEntriesAPI.update(
                     editingEntry.id,
-                    entryData
+                    entryData,
                 );
                 setEntries(
-                    entries.map((e) => (e.id === editingEntry.id ? updated : e))
+                    entries.map((e) =>
+                        e.id === editingEntry.id ? updated : e,
+                    ),
                 );
             } else {
                 // CREATE LOGIC: Create via API
@@ -338,7 +347,7 @@ const SmartAccountingManager = () => {
             lines: entry.lines.map((line) => {
                 // Find account name if not present
                 const account = accounts.find(
-                    (acc) => acc.id.toString() === line.accountId.toString()
+                    (acc) => acc.id.toString() === line.accountId.toString(),
                 );
                 return {
                     ...line,
@@ -393,7 +402,7 @@ const SmartAccountingManager = () => {
             const created = await accountsAPI.create(
                 newAccount.code,
                 newAccount.name,
-                newAccount.type
+                newAccount.type,
             );
             setAccounts([
                 ...accounts,
@@ -425,7 +434,7 @@ const SmartAccountingManager = () => {
             [...journalEntries, ...adjustingEntries].forEach((entry) => {
                 entry.lines.forEach((line) => {
                     const account = accounts.find(
-                        (a) => a.id === parseInt(line.accountId)
+                        (a) => a.id === parseInt(line.accountId),
                     );
                     if (!account) return;
                     const debit = parseFloat(line.debit) || 0;
@@ -484,8 +493,8 @@ const SmartAccountingManager = () => {
             const allEntries = [...journalEntries, ...adjustingEntries];
             const accountsWithActivity = new Set(
                 allEntries.flatMap((entry) =>
-                    entry.lines.map((line) => parseInt(line.accountId))
-                )
+                    entry.lines.map((line) => parseInt(line.accountId)),
+                ),
             );
 
             accounts.forEach((account) => {
@@ -587,7 +596,7 @@ const SmartAccountingManager = () => {
                         <header
                             className={`flex justify-between items-center p-4 ${t.glassPanel} ${t.text} border-b ${t.border} backdrop-blur-xl transition-all duration-300`}
                         >
-                            <div className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent hidden sm:block font-medium">
+                            <div className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent hidden sm:block">
                                 {activeTab.toUpperCase().replace('_', ' ')}
                             </div>
                         </header>
@@ -818,6 +827,5 @@ const SmartAccountingManager = () => {
         </CurrencyProvider>
     );
 };
-
 
 export default SmartAccountingManager;
