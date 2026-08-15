@@ -55,9 +55,9 @@ A dropdown component that allows users to select their preferred currency.
 
 ```jsx
 <CurrencySelector
-  selectedCurrency={currency}
-  onCurrencyChange={setCurrency}
-  theme={theme}
+    selectedCurrency={currency}
+    onCurrencyChange={setCurrency}
+    theme={theme}
 />
 ```
 
@@ -117,19 +117,19 @@ Core currency data and utility functions.
 
 ```jsx
 import {
-  formatCurrency,
-  convertCurrency,
-  getCurrencyByCode,
-} from "../utils/currencies";
+    formatCurrency,
+    convertCurrency,
+    getCurrencyByCode,
+} from '../utils/currencies';
 
 // Format amount with currency
-const formatted = formatCurrency(1000, "USD"); // "$1,000.00"
+const formatted = formatCurrency(1000, 'USD'); // "$1,000.00"
 
 // Convert between currencies
-const converted = convertCurrency(1000, "USD", "EUR"); // ~920.00
+const converted = convertCurrency(1000, 'USD', 'EUR'); // ~920.00
 
 // Get currency data
-const currencyData = getCurrencyByCode("EUR");
+const currencyData = getCurrencyByCode('EUR');
 ```
 
 ## 🔧 Implementation Guide
@@ -139,21 +139,21 @@ const currencyData = getCurrencyByCode("EUR");
 1. **Import the currency hook**:
 
 ```jsx
-import { useCurrency } from "../contexts/CurrencyContext";
+import { useCurrency } from '../contexts/CurrencyContext';
 ```
 
 2. **Use the hook in your component**:
 
 ```jsx
 const MyComponent = () => {
-  const { formatAmount } = useCurrency();
+    const { formatAmount } = useCurrency();
 
-  return (
-    <div>
-      <h1>Balance: {formatAmount(1234.56)}</h1>
-      {/* Will display: "$1,234.56" or "€1,234.56" etc. */}
-    </div>
-  );
+    return (
+        <div>
+            <h1>Balance: {formatAmount(1234.56)}</h1>
+            {/* Will display: "$1,234.56" or "€1,234.56" etc. */}
+        </div>
+    );
 };
 ```
 
@@ -162,7 +162,7 @@ const MyComponent = () => {
 **Before**:
 
 ```jsx
-<p>$ {amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</p>
+<p>$ {amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
 ```
 
 **After**:
@@ -179,10 +179,10 @@ If you need to convert amounts from USD to the selected currency:
 const { convertAmount } = useCurrency();
 
 // Convert from USD to current currency
-const localAmount = convertAmount(100, "USD", currency);
+const localAmount = convertAmount(100, 'USD', currency);
 
 // Convert from current currency to USD
-const usdAmount = convertAmount(localAmount, currency, "USD");
+const usdAmount = convertAmount(localAmount, currency, 'USD');
 ```
 
 ## 🎨 Integration in Header
@@ -191,19 +191,19 @@ The currency selector and real-time clock are automatically integrated into the 
 
 ```jsx
 {
-  /* Right Side Controls */
+    /* Right Side Controls */
 }
 <div className="flex items-center gap-4">
-  {/* Real Time Clock */}
-  <RealTimeClock currency={currency} theme={theme} />
-  {/* Currency Selector */}
-  <CurrencySelector
-    selectedCurrency={currency}
-    onCurrencyChange={setCurrency}
-    theme={theme}
-  />
-  {/* User Profile */}
-  ...
+    {/* Real Time Clock */}
+    <RealTimeClock currency={currency} theme={theme} />
+    {/* Currency Selector */}
+    <CurrencySelector
+        selectedCurrency={currency}
+        onCurrencyChange={setCurrency}
+        theme={theme}
+    />
+    {/* User Profile */}
+    ...
 </div>;
 ```
 
@@ -242,28 +242,28 @@ To update other components, follow these steps:
 1. **BalanceSheet.jsx**:
 
 ```jsx
-import { useCurrency } from "../contexts/CurrencyContext";
+import { useCurrency } from '../contexts/CurrencyContext';
 const { formatAmount } = useCurrency();
 ```
 
 2. **IncomeStatement.jsx**:
 
 ```jsx
-import { useCurrency } from "../contexts/CurrencyContext";
+import { useCurrency } from '../contexts/CurrencyContext';
 const { formatAmount } = useCurrency();
 ```
 
 3. **GeneralLedger.jsx**:
 
 ```jsx
-import { useCurrency } from "../contexts/CurrencyContext";
+import { useCurrency } from '../contexts/CurrencyContext';
 const { formatAmount } = useCurrency();
 ```
 
 4. **Journal Entry Forms**:
 
 ```jsx
-import { useCurrency } from "../contexts/CurrencyContext";
+import { useCurrency } from '../contexts/CurrencyContext';
 const { formatAmount } = useCurrency();
 ```
 

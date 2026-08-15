@@ -24,28 +24,28 @@ A modern accounting application with React frontend and Express.js backend, feat
 
 1. **Clone and setup**
 
-   ```bash
-   git clone https://github.com/yourusername/accounting-app.git
-   cd accounting-app
-   ```
+    ```bash
+    git clone https://github.com/yourusername/accounting-app.git
+    cd accounting-app
+    ```
 
 2. **Backend**
 
-   ```bash
-   cd backend
-   npm install
-   npm start
-   ```
+    ```bash
+    cd backend
+    npm install
+    npm start
+    ```
 
-   Server runs on `http://localhost:5000`
+    Server runs on `http://localhost:5000`
 
 3. **Frontend**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-   Frontend runs on `http://localhost:5173`
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+    Frontend runs on `http://localhost:5173`
 
 ### Environment Variables (Optional)
 
