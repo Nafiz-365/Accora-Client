@@ -1,158 +1,182 @@
-# 📊 Accounting App
+# Accora
 
-A modern accounting application with React frontend and Express.js backend, featuring complete double-entry bookkeeping.
+Accora is a double-entry accounting application with a Next.js frontend and a
+separate Express/MongoDB API. It supports account management, regular and
+adjusting journal entries, account activity, trial balance, and financial
+statements.
 
-[![Live Demo](https://img.shields.io/badge/Demo-Live-blue)](https://accounting-app-nafiz-365.netlify.app/)
+The repositories are maintained separately:
 
-## ✨ Features
+- **Frontend:** this repository
+- **Backend:** `accora-server` (the sibling repository in the default local
+  setup; see its [README](../accora-server/README.md))
 
-- 🔐 User authentication (register/login)
-- 📋 Chart of Accounts management
-- 📝 Journal Entries and adjusting entries
-- 📊 Financial reports (General Ledger, Trial Balance, Income Statement, Balance Sheet)
-- 💱 Multi-currency support
-- 🌓 Dark/Light theme
-- 📱 Responsive design
+## Features
 
-## 🚀 Quick Start
+- Email and password sign-up/sign-in.
+- User-scoped chart of accounts and journal entries.
+- Separate regular and adjusting entries.
+- Double-entry validation before an entry is saved.
+- Dashboard, General Ledger, Trial Balance, Income Statement, and Balance
+  Sheet views.
+- Currency selection and light/dark theme.
+- Responsive application shell and public landing page.
 
-### Prerequisites
+## Application routes
 
-- Node.js (v14 or higher)
+| Route | Purpose |
+| --- | --- |
+| `/` | Public landing page |
+| `/sign-in`, `/sign-up` | Authentication |
+| `/dashboard` | Accounting overview |
+| `/accounting` | Chart of accounts |
+| `/journal` | Regular journal entries |
+| `/journal/adjusting` | Adjusting journal entries |
+| `/reports/ledger` | General Ledger |
+| `/reports/trial-balance` | Trial Balance |
+| `/reports/income-statement` | Income Statement |
+| `/reports/balance-sheet` | Balance Sheet |
 
-### Installation
+`/reports` redirects to the General Ledger.
 
-1. **Clone and setup**
+## Technology
 
-    ```bash
-    git clone https://github.com/yourusername/accounting-app.git
-    cd accounting-app
-    ```
+- Next.js 16 App Router, React 19, and TypeScript
+- Better Auth with MongoDB and its JWT plugin
+- Tailwind CSS 4 and Base UI-based components
+- Express and MongoDB accounting API in the separate backend repository
 
-2. **Backend**
+## Requirements
 
-    ```bash
-    cd backend
-    npm install
-    npm start
-    ```
+- Node.js 20.19 or newer
+- npm
+- MongoDB, either a local instance or a hosted deployment
+- The Accora backend repository for accounting data
 
-    Server runs on `http://localhost:5000`
+## Local development
 
-3. **Frontend**
-    ```bash
-    cd frontend
-    npm install
-    npm run dev
-    ```
-    Frontend runs on `http://localhost:5173`
+The frontend and backend use the same MongoDB database name (`accora`), but
+Better Auth and accounting records use separate collections. Keep each
+repository's `.env` file private.
 
-### Environment Variables (Optional)
+1. Install frontend dependencies:
 
-Create `.env` in frontend directory:
+   ```powershell
+   npm ci
+   ```
 
-```env
-VITE_API_URL=http://localhost:5000/api
+2. Create the frontend environment file:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Configure the variables described in
+   [Environment configuration](#environment-configuration). Set
+   `BETTER_AUTH_SECRET` to a secure secret of at least 32 characters.
+
+4. In a separate terminal, install and configure the backend using its
+   [setup instructions](../accora-server/README.md). Start it first:
+
+   ```powershell
+   cd ..\accora-server
+   npm ci
+   npm run dev
+   ```
+
+5. From this repository, start Next.js:
+
+   ```powershell
+   npm run dev
+   ```
+
+6. Open [http://localhost:3000](http://localhost:3000).
+
+The backend defaults to port `8000`; the frontend BFF uses
+`http://localhost:8000` unless `API_BASE_URL` is set.
+
+## Environment configuration
+
+Copy `.env.example` to `.env`. Never commit `.env` or expose its values in
+logs, screenshots, support requests, or source code.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB connection used by Better Auth. The backend uses the same cluster URI for accounting data. |
+| `BETTER_AUTH_SECRET` | Yes | Better Auth signing/encryption secret; must be at least 32 characters. Keep it on the frontend server only. |
+| `BETTER_AUTH_URL` | Recommended | Canonical Better Auth URL; defaults to `NEXT_PUBLIC_APP_URL` or `http://localhost:3000`. |
+| `NEXT_PUBLIC_APP_URL` | Recommended | Public frontend origin used by the auth client and trusted-origin configuration. Defaults to `http://localhost:3000`. |
+| `API_BASE_URL` | No | Backend origin used server-side by the BFF. Defaults to `http://localhost:8000`. |
+
+For deployment, configure the public URL consistently in `BETTER_AUTH_URL`,
+`NEXT_PUBLIC_APP_URL`, and the backend's `CLIENT_URL`. Configure
+`API_BASE_URL` to the reachable backend origin. Use HTTPS in production and
+store secrets in the hosting platform's secret manager.
+
+## Architecture and data flow
+
+1. The browser uses Better Auth endpoints hosted by Next.js.
+2. Accounting requests go to the same-origin `/api/backend/*` route; browser
+   code must not call the Express server directly.
+3. The BFF checks the Better Auth session, requests a signed JWT, and forwards
+   the request with a bearer token.
+4. Express verifies the JWT against the Better Auth JWKS endpoint and scopes
+   accounts and entries to the authenticated user.
+5. MongoDB stores authentication data and accounting data in the `accora`
+   database.
+
+The App Router pages are under `src/app/`. Shared application state lives in
+`src/context/`; typed API access lives in `src/lib/api.ts`; the backend proxy
+is `src/app/api/backend/[...path]/route.ts`. Canonical routes are defined in
+`src/lib/routes.ts`.
+
+## Accounting behavior and data notes
+
+- Journal entries must contain at least two lines. Each line has one positive
+  debit or credit amount, and total debits must equal total credits to within
+  less than one cent; a difference of one cent is rejected by the backend.
+- Regular and adjusting entries are stored separately and remain distinct in
+  reporting.
+- Accounts and journal entries are scoped to a Better Auth user. The current
+  model is user-scoped; it does not provide a separate organization or
+  multi-company ledger boundary.
+- Financial reports are derived from the accounts and journal-entry data
+  available to the signed-in user. Verify opening balances and account
+  classifications before relying on reports for operational or statutory
+  accounting.
+- The default chart of accounts is seeded on a per-user basis. Seeding adds
+  missing default account codes; it does not overwrite existing accounts.
+
+## Verification
+
+Run these commands from the frontend repository root:
+
+```powershell
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-## 📁 Project Structure
+The repository currently has no automated frontend test suite or CI workflow.
+The production build includes TypeScript checking, but does not run ESLint.
+See the backend README for its syntax check.
 
-```
-accounting-app/
-├── backend/
-│   ├── server.js           # Main Express server
-│   ├── package.json        # Backend dependencies
-│   └── accounting.db       # SQLite database (auto-created)
-├── frontend/
-│   ├── src/
-│   │   ├── components/     # React components
-│   │   ├── pages/         # Page components
-│   │   ├── layout/        # Layout components
-│   │   ├── contexts/      # React contexts
-│   │   └── utils/         # Utility functions
-│   ├── package.json       # Frontend dependencies
-│   └── vite.config.js     # Vite configuration
-└── README.md
-```
+## Production checklist
 
-## 🔧 Technology Stack
+Before deploying, verify all of the following in the target environment:
 
-**Frontend**
+- Frontend and backend environment variables are set to the production
+  origins and correct MongoDB cluster.
+- `BETTER_AUTH_SECRET` is strong, private, and at least 32 characters.
+- The deployed frontend can reach the backend through `API_BASE_URL`.
+- The backend can retrieve the frontend JWKS and MongoDB is reachable.
+- The backend `CLIENT_URL` allows the canonical frontend origin.
+- HTTPS, database access controls, backups, and monitoring are configured.
+- Sign-up/sign-in, protected API requests, account creation, balanced journal
+  entry save/edit/delete, and report calculations pass a production smoke
+  test using a dedicated test user.
+- Opening balances and representative accounting scenarios are reconciled
+  against trusted source records.
 
-- React 19.2.0
-- Vite 7.2.4
-- Tailwind CSS
-- Lucide React (icons)
-
-**Backend**
-
-- Express.js 4.18.2
-- SQLite 5.1.6
-- JWT authentication
-- bcryptjs (password hashing)
-
-## 📊 Database Schema
-
-- **users** - User authentication
-- **accounts** - Chart of accounts (user-specific)
-- **journal_entries** - Journal entries (user-specific)
-- **journal_entry_lines** - Entry line items
-
-All data is isolated by user_id for security.
-
-## 🔌 API Endpoints
-
-### Authentication
-
-- `POST /api/auth/register` - Register user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/verify` - Verify token
-
-### Accounts
-
-- `GET /api/accounts` - Get all accounts
-- `POST /api/accounts` - Create account
-- `PUT /api/accounts/:id` - Update account
-- `DELETE /api/accounts/:id` - Delete account
-
-### Journal Entries
-
-- `GET /api/journal-entries` - Get entries
-- `POST /api/journal-entries` - Create entry
-- `PUT /api/journal-entries/:id` - Update entry
-- `DELETE /api/journal-entries/:id` - Delete entry
-
-## 🎯 Usage
-
-1. Register or login to create your account
-2. Default chart of accounts is created automatically
-3. Create journal entries for transactions
-4. Generate financial reports from the dashboard
-
-## 🛠️ Development
-
-```bash
-# Frontend development
-cd frontend && npm run dev
-
-# Backend development
-cd backend && npm run dev
-
-# Build for production
-cd frontend && npm run build
-```
-
-## 📝 License
-
-MIT License
-
-## 🐛 TODO
-
-- [ ] Test default account creation and journal entry functionality
-- [ ] Add data export features (CSV, PDF)
-- [ ] Implement account reconciliation
-- [ ] Add financial ratios and analytics
-
----
-
-**Built with ❤️ for modern accounting needs**
+Passing local lint, type-check, and build commands alone does not establish
+production readiness.
