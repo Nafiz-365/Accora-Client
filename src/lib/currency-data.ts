@@ -1513,7 +1513,8 @@ export const formatCurrency = (
   return new Intl.NumberFormat(currencyData.locale, {
     style: "currency",
     currency: currencyData.code,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 };
 

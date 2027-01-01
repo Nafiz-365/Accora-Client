@@ -45,6 +45,7 @@ interface JournalEntryFormProps {
     cancelForm?: () => void;
     isAdjusting: boolean;
     isEditing: boolean;
+    isSaving?: boolean;
 }
 
 const JournalEntryForm = ({
@@ -55,6 +56,7 @@ const JournalEntryForm = ({
     cancelForm,
     isAdjusting,
     isEditing,
+    isSaving = false,
 }: JournalEntryFormProps) => {
     const { formatAmount } = useCurrency();
 
@@ -502,9 +504,14 @@ const JournalEntryForm = ({
                     <Button
                         type="button"
                         onClick={saveEntry}
+                        disabled={isSaving}
                         className="px-4"
                     >
-                        {isEditing ? "Update Entry" : "Save Entry"}
+                        {isSaving
+                            ? "Saving..."
+                            : isEditing
+                              ? "Update Entry"
+                              : "Save Entry"}
                     </Button>
                 </div>
                 </CardContent>

@@ -17,6 +17,7 @@ export default function AdjustingEntriesPage() {
     editEntry,
     deleteEntry,
     editingEntry,
+    isSavingEntry,
   } = useLedger();
 
   return (
@@ -34,6 +35,7 @@ export default function AdjustingEntriesPage() {
       editEntry={editEntry}
       deleteEntry={deleteEntry}
       editingEntry={editingEntry}
+      isSaving={isSavingEntry}
     />
   );
 }

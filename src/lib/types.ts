@@ -199,6 +199,7 @@ export interface JournalProps {
   editEntry: (entry: JournalEntry, isAdjusting: boolean) => void;
   deleteEntry: (id: number, isAdjusting: boolean) => Promise<void>;
   editingEntry: EditingEntry | null;
+  isSaving?: boolean;
 }
 
 export interface GeneralLedgerProps {

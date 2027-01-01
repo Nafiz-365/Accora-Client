@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppLayout from "@/components/common/AppLayout";
+import { TAB_HREFS } from "@/lib/routes";
 
 /**
  * 404 inside the app shell — every URL, including unknown ones, keeps the
@@ -22,7 +23,7 @@ export default function NotFound() {
           The page you are looking for does not exist or has moved.
         </p>
         <Link
-          href="/dashboard"
+          href={TAB_HREFS.dashboard}
           className="mt-2 inline-flex items-center gap-2 rounded-md bg-teal-600 hover:bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0B0F17]"
         >
           Back to Overview

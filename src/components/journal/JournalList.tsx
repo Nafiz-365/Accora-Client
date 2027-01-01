@@ -3,6 +3,14 @@ import { Edit2, Trash2, FileText, Search, Plus } from "lucide-react";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
     Table,
@@ -33,6 +41,10 @@ const JournalList = ({
 }: JournalListProps) => {
     const { formatAmount } = useCurrency();
     const [searchTerm, setSearchTerm] = useState<string>("");
+    const [pendingDelete, setPendingDelete] = useState<JournalEntry | null>(
+        null,
+    );
+    const [isDeleting, setIsDeleting] = useState<boolean>(false);
     const accountsById = useMemo(
         () => new Map(accounts.map((account) => [account.id, account])),
         [accounts],
@@ -164,10 +176,7 @@ const JournalList = ({
                                             variant="destructive"
                                             size="sm"
                                             onClick={() =>
-                                                deleteEntry(
-                                                    entry.id,
-                                                    isAdjusting,
-                                                )
+                                                setPendingDelete(entry)
                                             }
                                         >
                                             <Trash2 />
@@ -280,6 +289,58 @@ const JournalList = ({
                     })}
                 </div>
             )}
+
+            <Dialog
+                open={pendingDelete !== null}
+                onOpenChange={(open) => {
+                    if (!open && !isDeleting) {
+                        setPendingDelete(null);
+                    }
+                }}
+            >
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>
+                            Delete {isAdjusting ? "Adjusting" : "Journal"} Entry
+                        </DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete{" "}
+                            <span className="font-medium text-foreground">
+                                {pendingDelete?.description || "this entry"}
+                            </span>
+                            ? This action cannot be undone.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isDeleting}
+                            onClick={() => setPendingDelete(null)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            disabled={isDeleting}
+                            onClick={() => {
+                                if (!pendingDelete) return;
+                                setIsDeleting(true);
+                                void deleteEntry(
+                                    pendingDelete.id,
+                                    isAdjusting,
+                                ).finally(() => {
+                                    setIsDeleting(false);
+                                    setPendingDelete(null);
+                                });
+                            }}
+                        >
+                            {isDeleting ? "Deleting..." : "Delete"}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 };

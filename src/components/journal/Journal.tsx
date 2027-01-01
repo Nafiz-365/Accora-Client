@@ -18,6 +18,7 @@ const Journal = ({
     editEntry,
     deleteEntry,
     editingEntry,
+    isSaving = false,
 }: JournalProps) => {
     const title = isAdjusting ? "Adjusting Entries" : "Journal Entries";
     const subtitle = isAdjusting
@@ -74,6 +75,7 @@ const Journal = ({
                             cancelForm={cancelForm}
                             isAdjusting={isAdjusting}
                             isEditing={isEditing}
+                            isSaving={isSaving}
                         />
                     </div>
                     <div className="xl:col-span-7">

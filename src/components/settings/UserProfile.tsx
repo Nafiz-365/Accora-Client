@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Save, Edit2 } from "lucide-react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,14 +29,34 @@ const buildEditedUser = (user: User | null): EditedUser => ({
 
 const UserProfile = ({ user, onClose, onUpdate }: UserProfileProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [editedUser, setEditedUser] = useState<EditedUser>(() =>
     buildEditedUser(user),
   );
 
-  const handleSave = (e: FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    onUpdate(editedUser);
-    setIsEditing(false);
+    const trimmedName = editedUser.name.trim();
+    if (!trimmedName) {
+      toast.error("Name cannot be empty.");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const { error } = await authClient.updateUser({ name: trimmedName });
+      if (error) {
+        throw new Error(error.message || "Failed to update profile.");
+      }
+      onUpdate({ ...editedUser, name: trimmedName });
+      setIsEditing(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update profile.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -107,13 +129,7 @@ const UserProfile = ({ user, onClose, onUpdate }: UserProfileProps) => {
               <Input
                 type="email"
                 value={editedUser.email}
-                onChange={(e) =>
-                  setEditedUser({
-                    ...editedUser,
-                    email: e.target.value,
-                  })
-                }
-                disabled={!isEditing}
+                disabled
                 className="w-full px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
@@ -125,14 +141,8 @@ const UserProfile = ({ user, onClose, onUpdate }: UserProfileProps) => {
               <Input
                 type="tel"
                 value={editedUser.phone}
-                onChange={(e) =>
-                  setEditedUser({
-                    ...editedUser,
-                    phone: e.target.value,
-                  })
-                }
-                disabled={!isEditing}
-                placeholder="Optional"
+                disabled
+                placeholder="Not set"
                 className="w-full px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
@@ -144,13 +154,7 @@ const UserProfile = ({ user, onClose, onUpdate }: UserProfileProps) => {
               <Input
                 type="text"
                 value={editedUser.role}
-                onChange={(e) =>
-                  setEditedUser({
-                    ...editedUser,
-                    role: e.target.value,
-                  })
-                }
-                disabled={!isEditing}
+                disabled
                 className="w-full px-3 py-2 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
@@ -161,15 +165,17 @@ const UserProfile = ({ user, onClose, onUpdate }: UserProfileProps) => {
               <Button
                 type="button"
                 variant="outline"
+                disabled={isSaving}
                 onClick={handleCancel}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                disabled={isSaving}
               >
                 <Save size={14} />
-                Save Changes
+                {isSaving ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           )}

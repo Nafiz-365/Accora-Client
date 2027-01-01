@@ -12,6 +12,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -20,6 +21,7 @@ import {
   journalEntriesAPI,
 } from "@/lib/api";
 import { calculateJournalEntryTotals } from "@/lib/journal-entry-totals";
+import { TAB_HREFS } from "@/lib/routes";
 import type {
   Account,
   AlertType,
@@ -54,6 +56,7 @@ interface LedgerContextValue {
   showAdjustingForm: boolean;
   setShowAdjustingForm: (show: boolean) => void;
   editingEntry: EditingEntry | null;
+  isSavingEntry: boolean;
   saveJournalEntry: () => void;
   saveAdjustingEntry: () => void;
   resetForm: () => void;
@@ -81,13 +84,20 @@ const createEmptyEntry = (): EntryDraft => ({
   ],
 });
 
+const APP_ROUTE_PREFIXES = Object.values(TAB_HREFS);
+
 export const LedgerProvider = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname();
+  const isAppRoute = APP_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
   const { user, setUser, logout, isLoading: isAuthLoading } = useAuth();
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [adjustingEntries, setAdjustingEntries] = useState<JournalEntry[]>([]);
   const [showJournalForm, setShowJournalFormState] = useState(false);
   const [showAdjustingForm, setShowAdjustingFormState] = useState(false);
   const [editingEntry, setEditingEntry] = useState<EditingEntry | null>(null);
+  const [isSavingEntry, setIsSavingEntry] = useState(false);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [newEntry, setNewEntry] = useState<EntryDraft>(createEmptyEntry);
   const [newAccount, setNewAccount] = useState<NewAccountDraft>({
@@ -162,18 +172,20 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
         message.includes("403")
       ) {
         await handleLogout();
+      } else {
+        showAlert("error", `Failed to load ledger data: ${message}`);
       }
     }
-  }, [handleLogout]);
+  }, [handleLogout, showAlert]);
 
-  // Load ledger data after Better Auth restores the current session.
+  // Load ledger data on authenticated app routes after Better Auth restores the session.
   useEffect(() => {
-    if (isAuthLoading || !user) return;
+    if (isAuthLoading || !user || !isAppRoute) return;
     const restore = async () => {
       await loadUserData();
     };
     void restore();
-  }, [isAuthLoading, loadUserData, user]);
+  }, [isAppRoute, isAuthLoading, loadUserData, user]);
 
   const setShowJournalForm = useCallback((show: boolean) => {
     setShowJournalFormState(show);
@@ -206,8 +218,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const saveEntryHandler = async (isAdjusting: boolean): Promise<void> => {
+    if (isSavingEntry) return;
     const setEntries = isAdjusting ? setAdjustingEntries : setJournalEntries;
-    const entries = isAdjusting ? adjustingEntries : journalEntries;
 
     if (!validateEntry(newEntry)) {
       showAlert(
@@ -217,6 +229,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    setIsSavingEntry(true);
     try {
       const entryData: JournalEntryPayload = {
         date: newEntry.date,
@@ -240,13 +253,13 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
           editingEntry.id,
           entryData,
         );
-        setEntries(
-          entries.map((e) => (e.id === editingEntry.id ? updated : e)),
+        setEntries((prev) =>
+          prev.map((e) => (e.id === editingEntry.id ? updated : e)),
         );
         showAlert("success", "Entry updated successfully.");
       } else {
         const created = await journalEntriesAPI.create(entryData);
-        setEntries([...entries, created]);
+        setEntries((prev) => [...prev, created]);
         showAlert("success", "Entry saved successfully.");
       }
 
@@ -254,6 +267,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error("Error saving entry:", error);
       showAlert("error", `Error saving entry: ${getErrorMessage(error)}`);
+    } finally {
+      setIsSavingEntry(false);
     }
   };
 
@@ -301,11 +316,10 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     isAdjusting: boolean,
   ): Promise<void> => {
     const setEntries = isAdjusting ? setAdjustingEntries : setJournalEntries;
-    const entries = isAdjusting ? adjustingEntries : journalEntries;
 
     try {
       await journalEntriesAPI.delete(id);
-      setEntries(entries.filter((e) => e.id !== id));
+      setEntries((prev) => prev.filter((e) => e.id !== id));
 
       if (editingEntry && editingEntry.id === id) {
         resetForm();
@@ -327,8 +341,8 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
         newAccount.name,
         newAccount.type,
       );
-      setAccounts([
-        ...accounts,
+      setAccounts((prev) => [
+        ...prev,
         { ...created, balance: created.balance || 0 },
       ]);
       setNewAccount({ code: "", name: "", type: "asset" });
@@ -475,6 +489,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     showAdjustingForm,
     setShowAdjustingForm,
     editingEntry,
+    isSavingEntry,
     saveJournalEntry,
     saveAdjustingEntry,
     resetForm,
