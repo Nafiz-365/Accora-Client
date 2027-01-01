@@ -27,15 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCurrency } from "@/context/CurrencyContext";
+import { TYPE_TEXT_STYLES } from "@/lib/accounting";
 import type { AccountType, GeneralLedgerProps } from "@/lib/types";
-
-const TYPE_TEXT_STYLES: Partial<Record<AccountType, string>> = {
-  asset: "text-sky-700 dark:text-sky-400",
-  liability: "text-amber-700 dark:text-amber-400",
-  equity: "text-indigo-700 dark:text-indigo-400",
-  revenue: "text-emerald-700 dark:text-emerald-400",
-  expense: "text-rose-700 dark:text-rose-400",
-};
 
 type AccountTypeFilter = "all" | AccountType;
 

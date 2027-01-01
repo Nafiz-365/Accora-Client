@@ -20,6 +20,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { TYPE_TEXT_STYLES } from "@/lib/accounting";
 import type { AccountType, AccountingProps } from "@/lib/types";
 
 type TypeFilter = AccountType | "all";
@@ -37,14 +38,6 @@ const TYPE_OPTIONS: TypeOption[] = [
     { value: "revenue", label: "Revenue" },
     { value: "expense", label: "Expense" },
 ];
-
-const TYPE_TEXT_STYLES: Record<AccountType, string> = {
-    asset: "text-sky-700 dark:text-sky-400",
-    liability: "text-amber-700 dark:text-amber-400",
-    equity: "text-indigo-700 dark:text-indigo-400",
-    revenue: "text-emerald-700 dark:text-emerald-400",
-    expense: "text-rose-700 dark:text-rose-400",
-};
 
 interface Placeholders {
     code: string;

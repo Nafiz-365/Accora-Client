@@ -20,6 +20,13 @@ import {
   getErrorMessage,
   journalEntriesAPI,
 } from "@/lib/api";
+import {
+  calculateAccountTypeTotal,
+  calculateBalances,
+  calculateIncomeStatement,
+  calculateTotalEquity,
+  calculateTrialBalance,
+} from "@/lib/accounting";
 import { calculateJournalEntryTotals } from "@/lib/journal-entry-totals";
 import { TAB_HREFS } from "@/lib/routes";
 import type {
@@ -361,114 +368,27 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
     incomeStatement,
     trialBalanceData,
   } = useMemo(() => {
-    const calculateBalances = (): Record<number, number> => {
-      const balMap: Record<number, number> = {};
-      const accountById = new Map(accounts.map((account) => [account.id, account]));
-      accounts.forEach((acc) => {
-        balMap[acc.id] = 0;
-      });
-      [...journalEntries, ...adjustingEntries].forEach((entry) => {
-        entry.lines.forEach((line) => {
-          const account = accountById.get(
-            parseInt(String(line.accountId), 10),
-          );
-          if (!account) return;
-          const debit = parseFloat(String(line.debit)) || 0;
-          const credit = parseFloat(String(line.credit)) || 0;
-          if (account.type === "asset" || account.type === "expense") {
-            balMap[account.id] += debit - credit;
-          } else {
-            balMap[account.id] += credit - debit;
-          }
-        });
-      });
-      return balMap;
-    };
-
-    const currentBalances = calculateBalances();
-
-    const calcTotalAssets = () =>
-      accounts
-        .filter((acc) => acc.type === "asset")
-        .reduce((sum, acc) => sum + (currentBalances[acc.id] || 0), 0);
-    const calcTotalLiabilities = () =>
-      accounts
-        .filter((acc) => acc.type === "liability")
-        .reduce((sum, acc) => sum + (currentBalances[acc.id] || 0), 0);
-
-    const calcIncomeStatement = () => {
-      let totalRevenue = 0;
-      let totalExpenses = 0;
-      accounts.forEach((account) => {
-        const balance = currentBalances[account.id] || 0;
-        if (account.type === "revenue") totalRevenue += balance;
-        else if (account.type === "expense") totalExpenses += balance;
-      });
-      return {
-        revenue: totalRevenue,
-        expenses: totalExpenses,
-        netIncome: totalRevenue - totalExpenses,
-      };
-    };
-    const currentIncomeStatement = calcIncomeStatement();
-
-    const calcTotalEquity = () => {
-      const equityAccounts = accounts
-        .filter((acc) => acc.type === "equity")
-        .reduce((sum, acc) => sum + (currentBalances[acc.id] || 0), 0);
-      return equityAccounts + (currentIncomeStatement.netIncome || 0);
-    };
-
-    const calcTrialBalance = () => {
-      let totalDebits = 0;
-      let totalCredits = 0;
-      const rows: TrialBalanceRow[] = [];
-      const allEntries = [...journalEntries, ...adjustingEntries];
-      const accountsWithActivity = new Set(
-        allEntries.flatMap((entry) =>
-          entry.lines.map((line) => parseInt(String(line.accountId), 10)),
-        ),
-      );
-
-      accounts.forEach((account) => {
-        const balance = currentBalances[account.id] || 0;
-        let debitBalance = 0;
-        let creditBalance = 0;
-        const hasActivity = accountsWithActivity.has(account.id);
-        const hasNonZeroBalance = Math.abs(balance) > 0.01;
-
-        if (!hasActivity && !hasNonZeroBalance) return;
-
-        if (balance > 0) {
-          if (account.type === "asset" || account.type === "expense")
-            debitBalance = balance;
-          else creditBalance = balance;
-        } else if (balance < 0) {
-          if (account.type === "asset" || account.type === "expense")
-            creditBalance = Math.abs(balance);
-          else debitBalance = Math.abs(balance);
-        }
-
-        if (debitBalance !== 0 || creditBalance !== 0 || hasActivity) {
-          rows.push({
-            account,
-            debit: debitBalance,
-            credit: creditBalance,
-          });
-          totalDebits += debitBalance;
-          totalCredits += creditBalance;
-        }
-      });
-      return { data: rows, totalDebits, totalCredits };
-    };
+    const allEntries = [...journalEntries, ...adjustingEntries];
+    const currentBalances = calculateBalances(accounts, allEntries);
+    const currentIncomeStatement = calculateIncomeStatement(
+      accounts,
+      currentBalances,
+    );
 
     return {
       balances: currentBalances,
-      getTotalAssets: calcTotalAssets,
-      getTotalLiabilities: calcTotalLiabilities,
-      getTotalEquity: calcTotalEquity,
+      getTotalAssets: () =>
+        calculateAccountTypeTotal(accounts, currentBalances, "asset"),
+      getTotalLiabilities: () =>
+        calculateAccountTypeTotal(accounts, currentBalances, "liability"),
+      getTotalEquity: () =>
+        calculateTotalEquity(accounts, currentBalances, currentIncomeStatement),
       incomeStatement: currentIncomeStatement,
-      trialBalanceData: calcTrialBalance(),
+      trialBalanceData: calculateTrialBalance(
+        accounts,
+        allEntries,
+        currentBalances,
+      ),
     };
   }, [accounts, journalEntries, adjustingEntries]);
 
