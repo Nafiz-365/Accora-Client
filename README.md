@@ -1,182 +1,192 @@
-# Accora
+# Accora — Frontend
 
-Accora is a double-entry accounting application with a Next.js frontend and a
-separate Express/MongoDB API. It supports account management, regular and
-adjusting journal entries, account activity, trial balance, and financial
-statements.
+**Live App:** https://accora-client-inky.vercel.app  
+**Backend API:** https://accora-server.onrender.com ([Health Check](https://accora-server.onrender.com/api/health))
 
-The repositories are maintained separately:
+Accora is a modern, double-entry general ledger and accounting web application built with **Next.js 16 (App Router, Turbopack)**, **React 19**, **TypeScript**, and **Tailwind CSS 4**. It pairs with the separate Express/MongoDB backend ([`accora-server`](../accora-server/README.md)) through a secure same-origin Backend-for-Frontend (BFF) proxy.
 
-- **Frontend:** this repository
-- **Backend:** `accora-server` (the sibling repository in the default local
-  setup; see its [README](../accora-server/README.md))
+---
 
 ## Features
 
-- Email and password sign-up/sign-in.
-- User-scoped chart of accounts and journal entries.
-- Separate regular and adjusting entries.
-- Double-entry validation before an entry is saved.
-- Dashboard, General Ledger, Trial Balance, Income Statement, and Balance
-  Sheet views.
-- Currency selection and light/dark theme.
-- Responsive application shell and public landing page.
+- **Public Landing Page & Motion UI:** Editorial hero with scroll parallax, interactive double-entry preview card (Journal, Trial Balance, and Balance Sheet), sticky 3-step workflow section, responsive swipeable feature carousel, scroll-linked reading progress bar, and light/dark theme toggle.
+- **Authentication:** Email/password sign-up and sign-in powered by **Better Auth** with MongoDB adapter and JWT plugin, plus password strength feedback and profile name updates.
+- **Chart of Accounts:** Create, search, and filter accounts across Asset, Liability, Equity, Revenue, and Expense classifications with live calculated balances and normal-side indicators.
+- **Journal & Adjusting Entries:** Separate regular and period-end adjusting workflows with account autocomplete (`cmdk`), real-time double-entry balance validation, edit/delete with confirmation dialog, and duplicate-submit protection.
+- **Financial Reports:** Print-ready **General Ledger**, **Trial Balance** (sortable/filterable), **Income Statement**, and **Balance Sheet** with reconciliation checks and hide/show detail toggles.
+- **Multi-Currency Reporting:** 144 unique reporting currencies with static USD-relative conversion rates and consistent 2-decimal `Intl.NumberFormat` formatting.
+- **Responsive Shell:** Collapsible desktop sidebar, right-side mobile drawer, `Ctrl+B` sidebar shortcut, `⌘K` command palette, `sonner` toast notifications, and hydration-safe `localStorage` persistence for theme and currency.
 
-## Application routes
+---
 
-| Route | Purpose |
+## Technology Stack
+
+| Layer | Technology |
 | --- | --- |
-| `/` | Public landing page |
-| `/sign-in`, `/sign-up` | Authentication |
-| `/dashboard` | Accounting overview |
-| `/accounting` | Chart of accounts |
-| `/journal` | Regular journal entries |
-| `/journal/adjusting` | Adjusting journal entries |
-| `/reports/ledger` | General Ledger |
-| `/reports/trial-balance` | Trial Balance |
-| `/reports/income-statement` | Income Statement |
-| `/reports/balance-sheet` | Balance Sheet |
+| Framework | Next.js `16.5.1` (App Router, Turbopack, `reactCompiler: true`) |
+| UI & Language | React `19.3.1`, TypeScript `^5` (`strict: true`) |
+| Styling | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `tw-animate-css` |
+| Component Primitives | Base UI (`@base-ui/react`), shadcn (`base-nova`), `class-variance-authority`, `cn` |
+| Motion & Interactions | `framer-motion` (`LazyMotion` + `<m.*>`), `embla-carousel-react`, `cmdk`, `sonner` |
+| Icons | `lucide-react` `^1.98.0` |
+| Auth & Database | `better-auth`, `@better-auth/mongo-adapter`, `mongodb` |
+| Linting | ESLint `^9.39.5`, `eslint-config-next` `16.5.1` |
+| Fonts | DM Sans, IBM Plex Mono, Plus Jakarta Sans, Lora (`next/font/google`) |
 
-`/reports` redirects to the General Ledger.
+---
 
-## Technology
+## Application Routes
 
-- Next.js 16 App Router, React 19, and TypeScript
-- Better Auth with MongoDB and its JWT plugin
-- Tailwind CSS 4 and Base UI-based components
-- Express and MongoDB accounting API in the separate backend repository
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | Public | Marketing landing page & interactive preview |
+| `/sign-in` | Public | Email/password sign-in |
+| `/sign-up` | Public | Account registration |
+| `/dashboard` | Protected | Financial overview, accounting equation check, net income trend chart, recent entries |
+| `/accounting` | Protected | Chart of accounts management & live balances |
+| `/journal` | Protected | Regular double-entry journal entries |
+| `/journal/adjusting` | Protected | Period-end adjusting entries |
+| `/reports` | Protected | Redirects to `/reports/ledger` |
+| `/reports/ledger` | Protected | General Ledger with expandable account history |
+| `/reports/trial-balance` | Protected | Trial Balance with search, filter, and multi-column sorting |
+| `/reports/income-statement` | Protected | Revenue, Expenses, Net Income/Loss & margins |
+| `/reports/balance-sheet` | Protected | Assets vs. Liabilities & Equity position |
+
+Legacy flat URLs (`/adjusting`, `/ledger`, `/trial`, `/income`, `/balance`) redirect to their current section-prefix routes in `next.config.ts`.
+
+---
+
+## Architecture & Data Flow
+
+```text
+Browser (React 19)
+  │
+  ├──► src/proxy.ts                  Redirects unauthenticated app-route requests to /sign-in
+  ├──► /api/auth/[...all]            Better Auth endpoints (MongoDB + JWT + /api/auth/jwks)
+  └──► /api/backend/[...path]        Same-origin BFF proxy
+          1. Validates CSRF origin on mutating requests
+          2. Verifies Better Auth session & mints signed JWT
+          3. Forwards Bearer JWT to Express API (API_BASE_URL/api/*)
+          4. Retries localhost -> 127.0.0.1 fallback on Windows IPv6 issues
+```
+
+### Key Directories
+
+```text
+src/
+├── proxy.ts                  # Route protection proxy
+├── app/
+│   ├── (app)/                # Authenticated routes wrapped in AppLayout
+│   ├── api/auth/[...all]/    # Better Auth route handler
+│   ├── api/backend/[...path]/# BFF proxy to accora-server
+│   ├── sign-in/, sign-up/    # Auth entry points
+│   ├── globals.css           # Tailwind 4 tokens, dark theme, print styles
+│   ├── layout.tsx            # Fonts, AppProviders, AppToaster
+│   ├── not-found.tsx         # 404 page
+│   └── page.tsx              # Public LandingPage
+├── components/
+│   ├── accounting/           # Chart of accounts view
+│   ├── auth/                 # Split-screen AuthPage
+│   ├── common/               # AppLayout, Sidebar, CompanyHeader, LandingPage, FeatureCarousel, Footer
+│   ├── dashboard/            # Dashboard, StatCard, NetIncomeTrendChart (custom SVG)
+│   ├── journal/              # Journal, JournalEntryForm, JournalList
+│   ├── reports/              # GeneralLedger, TrialBalance, IncomeStatement, BalanceSheet
+│   ├── settings/             # CurrencySelector, UserProfile, UserSettings
+│   └── ui/                   # Base UI / shadcn primitives
+├── context/                  # AuthContext, CurrencyContext, LedgerContext
+├── hooks/                    # use-mobile, use-tab-nav, use-theme
+└── lib/                      # accounting, api, auth, auth-client, currency-data,
+                              # journal-entry-totals, routes, storage-sync, types, utils
+```
+
+---
 
 ## Requirements
 
-- Node.js 20.19 or newer
-- npm
-- MongoDB, either a local instance or a hosted deployment
-- The Accora backend repository for accounting data
+- **Node.js** `20.19` or newer
+- **npm**
+- **MongoDB** (local instance or MongoDB Atlas)
+- Running instance of the **`accora-server`** backend
 
-## Local development
+---
 
-The frontend and backend use the same MongoDB database name (`accora`), but
-Better Auth and accounting records use separate collections. Keep each
-repository's `.env` file private.
+## Local Setup
 
-1. Install frontend dependencies:
-
+1. **Install dependencies:**
    ```powershell
    npm ci
    ```
 
-2. Create the frontend environment file:
-
+2. **Configure environment variables:**
    ```powershell
    Copy-Item .env.example .env
    ```
+   Fill in the required values in `.env`. Never commit `.env` or share secret values.
 
-3. Configure the variables described in
-   [Environment configuration](#environment-configuration). Set
-   `BETTER_AUTH_SECRET` to a secure secret of at least 32 characters.
-
-4. In a separate terminal, install and configure the backend using its
-   [setup instructions](../accora-server/README.md). Start it first:
-
+3. **Start the backend (`accora-server`)** first — see its [README](../accora-server/README.md):
    ```powershell
    cd ..\accora-server
    npm ci
    npm run dev
    ```
 
-5. From this repository, start Next.js:
-
+4. **Start the frontend:**
    ```powershell
    npm run dev
    ```
+   Open [http://localhost:3000](http://localhost:3000).
 
-6. Open [http://localhost:3000](http://localhost:3000).
+---
 
-The backend defaults to port `8000`; the frontend BFF uses
-`http://localhost:8000` unless `API_BASE_URL` is set.
+## Environment Variables
 
-## Environment configuration
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | Yes | — | MongoDB connection string used by Better Auth (uses the `accora` database). |
+| `BETTER_AUTH_SECRET` | Yes | — | Signing/encryption secret (minimum 32 characters). Server-only. |
+| `BETTER_AUTH_URL` | Recommended | `http://localhost:3000` | Canonical frontend URL / JWT issuer. |
+| `NEXT_PUBLIC_APP_URL` | Recommended | `http://localhost:3000` | Public origin for the Better Auth client and trusted origins. |
+| `API_BASE_URL` | Recommended | `http://localhost:8000` | Server-side backend origin used by the BFF proxy. |
+| `NEXT_PUBLIC_API_BASE_URL` | Optional | `http://localhost:8000` | Reserved mirror of backend URL (browser calls go through `/api/backend`). |
+| `GOOGLE_CLIENT_ID` | Optional | — | Reserved for Google OAuth (not currently enabled in code). |
+| `GOOGLE_CLIENT_SECRET` | Optional | — | Reserved for Google OAuth (not currently enabled in code). |
 
-Copy `.env.example` to `.env`. Never commit `.env` or expose its values in
-logs, screenshots, support requests, or source code.
+---
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `MONGODB_URI` | Yes | MongoDB connection used by Better Auth. The backend uses the same cluster URI for accounting data. |
-| `BETTER_AUTH_SECRET` | Yes | Better Auth signing/encryption secret; must be at least 32 characters. Keep it on the frontend server only. |
-| `BETTER_AUTH_URL` | Recommended | Canonical Better Auth URL; defaults to `NEXT_PUBLIC_APP_URL` or `http://localhost:3000`. |
-| `NEXT_PUBLIC_APP_URL` | Recommended | Public frontend origin used by the auth client and trusted-origin configuration. Defaults to `http://localhost:3000`. |
-| `API_BASE_URL` | No | Backend origin used server-side by the BFF. Defaults to `http://localhost:8000`. |
+## Accounting Behavior
 
-For deployment, configure the public URL consistently in `BETTER_AUTH_URL`,
-`NEXT_PUBLIC_APP_URL`, and the backend's `CLIENT_URL`. Configure
-`API_BASE_URL` to the reachable backend origin. Use HTTPS in production and
-store secrets in the hosting platform's secret manager.
+- Journal entries require **at least 2 valid lines**, each with a finite positive amount on **either** debit or credit (never both).
+- Total debits must equal total credits within `< 0.01` (a difference of `0.01` or more is rejected both client-side and server-side).
+- Regular and adjusting entries are fetched and stored separately, then combined in balance calculations, General Ledger, Trial Balance, and performance charts.
+- Data is **user-scoped** (`ownerId` from the verified Better Auth JWT).
+- Default chart of accounts (`143` accounts) is seeded automatically on first login without overwriting existing codes.
+- All amounts are entered in **USD**; selecting another currency converts displayed figures using static rates in `src/lib/currency-data.ts`.
 
-## Architecture and data flow
+---
 
-1. The browser uses Better Auth endpoints hosted by Next.js.
-2. Accounting requests go to the same-origin `/api/backend/*` route; browser
-   code must not call the Express server directly.
-3. The BFF checks the Better Auth session, requests a signed JWT, and forwards
-   the request with a bearer token.
-4. Express verifies the JWT against the Better Auth JWKS endpoint and scopes
-   accounts and entries to the authenticated user.
-5. MongoDB stores authentication data and accounting data in the `accora`
-   database.
-
-The App Router pages are under `src/app/`. Shared application state lives in
-`src/context/`; typed API access lives in `src/lib/api.ts`; the backend proxy
-is `src/app/api/backend/[...path]/route.ts`. Canonical routes are defined in
-`src/lib/routes.ts`.
-
-## Accounting behavior and data notes
-
-- Journal entries must contain at least two lines. Each line has one positive
-  debit or credit amount, and total debits must equal total credits to within
-  less than one cent; a difference of one cent is rejected by the backend.
-- Regular and adjusting entries are stored separately and remain distinct in
-  reporting.
-- Accounts and journal entries are scoped to a Better Auth user. The current
-  model is user-scoped; it does not provide a separate organization or
-  multi-company ledger boundary.
-- Financial reports are derived from the accounts and journal-entry data
-  available to the signed-in user. Verify opening balances and account
-  classifications before relying on reports for operational or statutory
-  accounting.
-- The default chart of accounts is seeded on a per-user basis. Seeding adds
-  missing default account codes; it does not overwrite existing accounts.
-
-## Verification
-
-Run these commands from the frontend repository root:
+## Scripts & Verification
 
 ```powershell
-npm run lint
-npx tsc --noEmit
-npm run build
+npm run dev          # Start development server on :3000
+npm run lint         # Run ESLint (includes React Compiler rules as errors)
+npx tsc --noEmit     # Run TypeScript type checker
+npm run build        # Production build (Turbopack + TypeScript check; no ESLint)
+npm start            # Serve production build
 ```
 
-The repository currently has no automated frontend test suite or CI workflow.
-The production build includes TypeScript checking, but does not run ESLint.
-See the backend README for its syntax check.
+Full local verification sequence:
 
-## Production checklist
+```powershell
+npm run lint && npx tsc --noEmit && npm run build
+```
 
-Before deploying, verify all of the following in the target environment:
+---
 
-- Frontend and backend environment variables are set to the production
-  origins and correct MongoDB cluster.
-- `BETTER_AUTH_SECRET` is strong, private, and at least 32 characters.
-- The deployed frontend can reach the backend through `API_BASE_URL`.
-- The backend can retrieve the frontend JWKS and MongoDB is reachable.
-- The backend `CLIENT_URL` allows the canonical frontend origin.
-- HTTPS, database access controls, backups, and monitoring are configured.
-- Sign-up/sign-in, protected API requests, account creation, balanced journal
-  entry save/edit/delete, and report calculations pass a production smoke
-  test using a dedicated test user.
-- Opening balances and representative accounting scenarios are reconciled
-  against trusted source records.
+## Deployment Checklist (e.g., Vercel)
 
-Passing local lint, type-check, and build commands alone does not establish
-production readiness.
+1. Configure all required environment variables (`MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `API_BASE_URL`) with production HTTPS origins.
+2. Ensure the backend's `CLIENT_URL` matches the deployed frontend origin exactly (used for CORS and JWT JWKS/issuer verification).
+3. Confirm `API_BASE_URL` is reachable from the frontend server and `GET <backend-url>/api/health` returns `{ "status": "ok" }`.
+4. Confirm `.env`, `node_modules/`, and `.playwright-mcp/` are **not** committed to Git (if previously tracked, remove with `git rm -r --cached`).
+5. Keep **Turbopack** enabled — this project uses `@tailwindcss/turbopack` rather than PostCSS.
+6. Smoke test sign-up/sign-in, account creation, balanced entry save/edit/delete, and financial statement rendering in production.
