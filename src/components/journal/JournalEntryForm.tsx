@@ -1,8 +1,4 @@
-import {
-    useMemo,
-    type Dispatch,
-    type SetStateAction,
-} from "react";
+import { useMemo, type Dispatch, type SetStateAction } from "react";
 import {
     Plus,
     Trash2,
@@ -13,12 +9,7 @@ import {
 } from "lucide-react";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Command,
     CommandGroup,
@@ -352,7 +343,9 @@ const JournalEntryForm = ({
                                                             {suggestions.map(
                                                                 (acc) => (
                                                                     <CommandItem
-                                                                        key={acc.id}
+                                                                        key={
+                                                                            acc.id
+                                                                        }
                                                                         value={`${acc.name} ${acc.code}`}
                                                                         onSelect={() =>
                                                                             handleAccountSelect(
@@ -361,12 +354,16 @@ const JournalEntryForm = ({
                                                                             )
                                                                         }
                                                                     >
-                                                            <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
-                                                                {acc.name}
-                                                            </span>
-                                                            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 ml-2 shrink-0">
-                                                                {acc.code}
-                                                            </span>
+                                                                        <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                                                                            {
+                                                                                acc.name
+                                                                            }
+                                                                        </span>
+                                                                        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 ml-2 shrink-0">
+                                                                            {
+                                                                                acc.code
+                                                                            }
+                                                                        </span>
                                                                     </CommandItem>
                                                                 ),
                                                             )}
@@ -483,8 +480,8 @@ const JournalEntryForm = ({
                                 {totals.hasInvalidLine
                                     ? "Review line items"
                                     : totals.debit === 0 && totals.credit === 0
-                                    ? "Enter amounts"
-                                    : `Diff ${formatAmount(totals.diff)}`}
+                                      ? "Enter amounts"
+                                      : `Diff ${formatAmount(totals.diff)}`}
                             </span>
                         )}
                     </div>
@@ -514,8 +511,8 @@ const JournalEntryForm = ({
                               : "Save Entry"}
                     </Button>
                 </div>
-                </CardContent>
-            </Card>
+            </CardContent>
+        </Card>
     );
 };
 

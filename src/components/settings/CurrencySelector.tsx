@@ -82,9 +82,7 @@ const CurrencySelector = ({
             </PopoverTrigger>
             <PopoverContent
                 align="start"
-                className={`p-0 ${
-                    fullWidth ? "w-[var(--anchor-width)]" : "w-72"
-                }`}
+                className={`p-0 ${fullWidth ? "w-(--anchor-width)" : "w-72"}`}
             >
                 <Command shouldFilter={false}>
                     <CommandInput

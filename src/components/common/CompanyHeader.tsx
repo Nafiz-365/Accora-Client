@@ -58,10 +58,30 @@ interface NavCommand {
 }
 
 const NAV_COMMANDS: NavCommand[] = [
-    { id: "dashboard", label: "Dashboard", group: "Pages", icon: LayoutDashboard },
-    { id: "accounting", label: "Chart of Accounts", group: "Pages", icon: FolderTree },
-    { id: "journal", label: "Journal Entries", group: "Pages", icon: FileSpreadsheet },
-    { id: "adjusting", label: "Adjusting Entries", group: "Pages", icon: SlidersHorizontal },
+    {
+        id: "dashboard",
+        label: "Dashboard",
+        group: "Pages",
+        icon: LayoutDashboard,
+    },
+    {
+        id: "accounting",
+        label: "Chart of Accounts",
+        group: "Pages",
+        icon: FolderTree,
+    },
+    {
+        id: "journal",
+        label: "Journal Entries",
+        group: "Pages",
+        icon: FileSpreadsheet,
+    },
+    {
+        id: "adjusting",
+        label: "Adjusting Entries",
+        group: "Pages",
+        icon: SlidersHorizontal,
+    },
     { id: "ledger", label: "General Ledger", group: "Pages", icon: BookOpen },
     { id: "trial", label: "Trial Balance", group: "Pages", icon: Scale },
     { id: "income", label: "Income Statement", group: "Pages", icon: Receipt },
@@ -96,7 +116,10 @@ const CompanyHeader = ({
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === "k"
+            ) {
                 event.preventDefault();
                 setShowCommandModal((prev) => !prev);
             } else if (event.key === "Escape") {
@@ -118,9 +141,7 @@ const CompanyHeader = ({
         setCommandQuery("");
     };
 
-    const handleProfileUpdate: UserProfileProps["onUpdate"] = (
-        updatedUser,
-    ) => {
+    const handleProfileUpdate: UserProfileProps["onUpdate"] = (updatedUser) => {
         if (onUpdateUser) {
             onUpdateUser(updatedUser);
         }
@@ -155,27 +176,27 @@ const CompanyHeader = ({
         setShowSettingsModal(false);
     };
 
-    const commandResults = useMemo(
-        (): { pages: NavCommand[]; matchingAccounts: Account[] } => {
-            const q = commandQuery.trim().toLowerCase();
-            const pages = NAV_COMMANDS.filter(
-                (item) => !q || item.label.toLowerCase().includes(q),
-            );
-            const matchingAccounts = q
-                ? accounts
-                      .filter(
-                          (acc) =>
-                              acc.name?.toLowerCase().includes(q) ||
-                              String(acc.code || "")
-                                  .toLowerCase()
-                                  .includes(q),
-                      )
-                      .slice(0, 6)
-                : [];
-            return { pages, matchingAccounts };
-        },
-        [commandQuery, accounts],
-    );
+    const commandResults = useMemo((): {
+        pages: NavCommand[];
+        matchingAccounts: Account[];
+    } => {
+        const q = commandQuery.trim().toLowerCase();
+        const pages = NAV_COMMANDS.filter(
+            (item) => !q || item.label.toLowerCase().includes(q),
+        );
+        const matchingAccounts = q
+            ? accounts
+                  .filter(
+                      (acc) =>
+                          acc.name?.toLowerCase().includes(q) ||
+                          String(acc.code || "")
+                              .toLowerCase()
+                              .includes(q),
+                  )
+                  .slice(0, 6)
+            : [];
+        return { pages, matchingAccounts };
+    }, [commandQuery, accounts]);
 
     const sectionTitle = TAB_LABELS[activeTab] || "Overview";
     const SectionIcon = TAB_ICONS[activeTab] || LayoutDashboard;
@@ -284,7 +305,8 @@ const CompanyHeader = ({
                         >
                             <Avatar className="size-8">
                                 <AvatarFallback className="bg-slate-900 text-white dark:bg-teal-600 dark:text-white">
-                                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                                    {user?.name?.charAt(0)?.toUpperCase() ||
+                                        "U"}
                                 </AvatarFallback>
                             </Avatar>
                         </DropdownMenuTrigger>
@@ -307,7 +329,10 @@ const CompanyHeader = ({
                             <DropdownMenuItem
                                 onClick={() => setShowSettingsModal(true)}
                             >
-                                <Settings size={15} className="text-slate-400" />
+                                <Settings
+                                    size={15}
+                                    className="text-slate-400"
+                                />
                                 <span>Settings</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -392,23 +417,25 @@ const CompanyHeader = ({
                         )}
                         {commandResults.matchingAccounts.length > 0 && (
                             <CommandGroup heading="Accounts">
-                                {commandResults.matchingAccounts.map((account) => (
-                                    <CommandItem
-                                        key={account.id}
-                                        value={`${account.code} ${account.name}`}
-                                        onSelect={() => {
-                                            onNavigate("accounting");
-                                            closeCommandModal();
-                                        }}
-                                    >
-                                        <span className="truncate">
-                                            {account.name}
-                                        </span>
-                                        <CommandShortcut>
-                                            {account.code}
-                                        </CommandShortcut>
-                                    </CommandItem>
-                                ))}
+                                {commandResults.matchingAccounts.map(
+                                    (account) => (
+                                        <CommandItem
+                                            key={account.id}
+                                            value={`${account.code} ${account.name}`}
+                                            onSelect={() => {
+                                                onNavigate("accounting");
+                                                closeCommandModal();
+                                            }}
+                                        >
+                                            <span className="truncate">
+                                                {account.name}
+                                            </span>
+                                            <CommandShortcut>
+                                                {account.code}
+                                            </CommandShortcut>
+                                        </CommandItem>
+                                    ),
+                                )}
                             </CommandGroup>
                         )}
                         {commandResults.pages.length === 0 &&

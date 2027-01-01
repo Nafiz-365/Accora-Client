@@ -41,16 +41,18 @@ interface NavGroup {
 const navGroups: NavGroup[] = [
     {
         label: "Overview",
-        items: [
-            { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-        ],
+        items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard }],
     },
     {
         label: "Bookkeeping",
         items: [
             { id: "accounting", label: "Chart of Accounts", icon: FolderTree },
             { id: "journal", label: "Journal Entries", icon: FileSpreadsheet },
-            { id: "adjusting", label: "Adjusting Entries", icon: SlidersHorizontal },
+            {
+                id: "adjusting",
+                label: "Adjusting Entries",
+                icon: SlidersHorizontal,
+            },
         ],
     },
     {
@@ -64,7 +66,11 @@ const navGroups: NavGroup[] = [
     },
 ];
 
-export const BrandMark = ({ className = "w-6 h-6" }: { className?: string }) => (
+export const BrandMark = ({
+    className = "w-6 h-6",
+}: {
+    className?: string;
+}) => (
     <svg
         viewBox="0 0 32 32"
         fill="none"
@@ -83,7 +89,12 @@ export const BrandMark = ({ className = "w-6 h-6" }: { className?: string }) => 
             strokeWidth="2.2"
             strokeLinecap="round"
         />
-        <circle cx="21.5" cy="15.5" r="2.2" className="fill-teal-400 dark:fill-teal-600" />
+        <circle
+            cx="21.5"
+            cy="15.5"
+            r="2.2"
+            className="fill-teal-400 dark:fill-teal-600"
+        />
     </svg>
 );
 
@@ -127,12 +138,16 @@ const Sidebar = ({ activeTab }: { activeTab: TabId }): ReactNode => {
                                             <SidebarMenuButton
                                                 render={
                                                     <Link
-                                                        href={TAB_HREFS[item.id]}
+                                                        href={
+                                                            TAB_HREFS[item.id]
+                                                        }
                                                     />
                                                 }
                                                 isActive={isActive}
                                                 aria-current={
-                                                    isActive ? "page" : undefined
+                                                    isActive
+                                                        ? "page"
+                                                        : undefined
                                                 }
                                                 tooltip={item.label}
                                                 onClick={() => {

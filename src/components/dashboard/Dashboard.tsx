@@ -172,7 +172,11 @@ const Dashboard = ({
                         <div className="inline-flex p-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
                             <Button
                                 type="button"
-                                variant={!highlightProfitability ? "secondary" : "ghost"}
+                                variant={
+                                    !highlightProfitability
+                                        ? "secondary"
+                                        : "ghost"
+                                }
                                 size="sm"
                                 onClick={() => setHighlightProfitability(false)}
                                 className="h-7 rounded px-3 text-xs"
@@ -181,7 +185,11 @@ const Dashboard = ({
                             </Button>
                             <Button
                                 type="button"
-                                variant={highlightProfitability ? "secondary" : "ghost"}
+                                variant={
+                                    highlightProfitability
+                                        ? "secondary"
+                                        : "ghost"
+                                }
                                 size="sm"
                                 onClick={() => setHighlightProfitability(true)}
                                 className="h-7 rounded px-3 text-xs"
@@ -305,8 +313,12 @@ const Dashboard = ({
                         <Table>
                             <TableHeader>
                                 <TableRow className="bg-muted/50 text-xs text-muted-foreground">
-                                    <TableHead className="w-32 px-5 py-2.5">Date</TableHead>
-                                    <TableHead className="px-5 py-2.5">Description</TableHead>
+                                    <TableHead className="w-32 px-5 py-2.5">
+                                        Date
+                                    </TableHead>
+                                    <TableHead className="px-5 py-2.5">
+                                        Description
+                                    </TableHead>
                                     <TableHead className="w-20 px-5 py-2.5 text-right">
                                         Lines
                                     </TableHead>
@@ -325,9 +337,7 @@ const Dashboard = ({
                                         0,
                                     );
                                     return (
-                                        <TableRow
-                                            key={entry.id}
-                                        >
+                                        <TableRow key={entry.id}>
                                             <TableCell className="px-5 py-2.5 font-mono text-xs text-muted-foreground tabular-nums">
                                                 {entry.date}
                                             </TableCell>

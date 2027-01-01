@@ -21,36 +21,36 @@ Accora is a modern, double-entry general ledger and accounting web application b
 
 ## Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js `16.5.1` (App Router, Turbopack, `reactCompiler: true`) |
-| UI & Language | React `19.3.1`, TypeScript `^5` (`strict: true`) |
-| Styling | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `tw-animate-css` |
-| Component Primitives | Base UI (`@base-ui/react`), shadcn (`base-nova`), `class-variance-authority`, `cn` |
+| Layer                 | Technology                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Framework             | Next.js `16.5.1` (App Router, Turbopack, `reactCompiler: true`)                    |
+| UI & Language         | React `19.3.1`, TypeScript `^5` (`strict: true`)                                   |
+| Styling               | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `tw-animate-css`                  |
+| Component Primitives  | Base UI (`@base-ui/react`), shadcn (`base-nova`), `class-variance-authority`, `cn` |
 | Motion & Interactions | `framer-motion` (`LazyMotion` + `<m.*>`), `embla-carousel-react`, `cmdk`, `sonner` |
-| Icons | `lucide-react` `^1.98.0` |
-| Auth & Database | `better-auth`, `@better-auth/mongo-adapter`, `mongodb` |
-| Linting | ESLint `^9.39.5`, `eslint-config-next` `16.5.1` |
-| Fonts | DM Sans, IBM Plex Mono, Plus Jakarta Sans, Lora (`next/font/google`) |
+| Icons                 | `lucide-react` `^1.98.0`                                                           |
+| Auth & Database       | `better-auth`, `@better-auth/mongo-adapter`, `mongodb`                             |
+| Linting               | ESLint `^9.39.5`, `eslint-config-next` `16.5.1`                                    |
+| Fonts                 | DM Sans, IBM Plex Mono, Plus Jakarta Sans, Lora (`next/font/google`)               |
 
 ---
 
 ## Application Routes
 
-| Route | Access | Purpose |
-| --- | --- | --- |
-| `/` | Public | Marketing landing page & interactive preview |
-| `/sign-in` | Public | Email/password sign-in |
-| `/sign-up` | Public | Account registration |
-| `/dashboard` | Protected | Financial overview, accounting equation check, net income trend chart, recent entries |
-| `/accounting` | Protected | Chart of accounts management & live balances |
-| `/journal` | Protected | Regular double-entry journal entries |
-| `/journal/adjusting` | Protected | Period-end adjusting entries |
-| `/reports` | Protected | Redirects to `/reports/ledger` |
-| `/reports/ledger` | Protected | General Ledger with expandable account history |
-| `/reports/trial-balance` | Protected | Trial Balance with search, filter, and multi-column sorting |
-| `/reports/income-statement` | Protected | Revenue, Expenses, Net Income/Loss & margins |
-| `/reports/balance-sheet` | Protected | Assets vs. Liabilities & Equity position |
+| Route                       | Access    | Purpose                                                                               |
+| --------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| `/`                         | Public    | Marketing landing page & interactive preview                                          |
+| `/sign-in`                  | Public    | Email/password sign-in                                                                |
+| `/sign-up`                  | Public    | Account registration                                                                  |
+| `/dashboard`                | Protected | Financial overview, accounting equation check, net income trend chart, recent entries |
+| `/accounting`               | Protected | Chart of accounts management & live balances                                          |
+| `/journal`                  | Protected | Regular double-entry journal entries                                                  |
+| `/journal/adjusting`        | Protected | Period-end adjusting entries                                                          |
+| `/reports`                  | Protected | Redirects to `/reports/ledger`                                                        |
+| `/reports/ledger`           | Protected | General Ledger with expandable account history                                        |
+| `/reports/trial-balance`    | Protected | Trial Balance with search, filter, and multi-column sorting                           |
+| `/reports/income-statement` | Protected | Revenue, Expenses, Net Income/Loss & margins                                          |
+| `/reports/balance-sheet`    | Protected | Assets vs. Liabilities & Equity position                                              |
 
 Legacy flat URLs (`/adjusting`, `/ledger`, `/trial`, `/income`, `/balance`) redirect to their current section-prefix routes in `next.config.ts`.
 
@@ -113,43 +113,47 @@ src/
 ## Local Setup
 
 1. **Install dependencies:**
-   ```powershell
-   npm ci
-   ```
+
+    ```powershell
+    npm ci
+    ```
 
 2. **Configure environment variables:**
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-   Fill in the required values in `.env`. Never commit `.env` or share secret values.
+
+    ```powershell
+    Copy-Item .env.example .env
+    ```
+
+    Fill in the required values in `.env`. Never commit `.env` or share secret values.
 
 3. **Start the backend (`accora-server`)** first — see its [README](../accora-server/README.md):
-   ```powershell
-   cd ..\accora-server
-   npm ci
-   npm run dev
-   ```
+
+    ```powershell
+    cd ..\accora-server
+    npm ci
+    npm run dev
+    ```
 
 4. **Start the frontend:**
-   ```powershell
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
+    ```powershell
+    npm run dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `MONGODB_URI` | Yes | — | MongoDB connection string used by Better Auth (uses the `accora` database). |
-| `BETTER_AUTH_SECRET` | Yes | — | Signing/encryption secret (minimum 32 characters). Server-only. |
-| `BETTER_AUTH_URL` | Recommended | `http://localhost:3000` | Canonical frontend URL / JWT issuer. |
-| `NEXT_PUBLIC_APP_URL` | Recommended | `http://localhost:3000` | Public origin for the Better Auth client and trusted origins. |
-| `API_BASE_URL` | Recommended | `http://localhost:8000` | Server-side backend origin used by the BFF proxy. |
-| `NEXT_PUBLIC_API_BASE_URL` | Optional | `http://localhost:8000` | Reserved mirror of backend URL (browser calls go through `/api/backend`). |
-| `GOOGLE_CLIENT_ID` | Optional | — | Reserved for Google OAuth (not currently enabled in code). |
-| `GOOGLE_CLIENT_SECRET` | Optional | — | Reserved for Google OAuth (not currently enabled in code). |
+| Variable                   | Required    | Default                 | Description                                                                 |
+| -------------------------- | ----------- | ----------------------- | --------------------------------------------------------------------------- |
+| `MONGODB_URI`              | Yes         | —                       | MongoDB connection string used by Better Auth (uses the `accora` database). |
+| `BETTER_AUTH_SECRET`       | Yes         | —                       | Signing/encryption secret (minimum 32 characters). Server-only.             |
+| `BETTER_AUTH_URL`          | Recommended | `http://localhost:3000` | Canonical frontend URL / JWT issuer.                                        |
+| `NEXT_PUBLIC_APP_URL`      | Recommended | `http://localhost:3000` | Public origin for the Better Auth client and trusted origins.               |
+| `API_BASE_URL`             | Recommended | `http://localhost:8000` | Server-side backend origin used by the BFF proxy.                           |
+| `NEXT_PUBLIC_API_BASE_URL` | Optional    | `http://localhost:8000` | Reserved mirror of backend URL (browser calls go through `/api/backend`).   |
+| `GOOGLE_CLIENT_ID`         | Optional    | —                       | Reserved for Google OAuth (not currently enabled in code).                  |
+| `GOOGLE_CLIENT_SECRET`     | Optional    | —                       | Reserved for Google OAuth (not currently enabled in code).                  |
 
 ---
 

@@ -123,7 +123,8 @@ const JournalList = ({
                 <div className="space-y-4">
                     {filteredEntries.map((entry) => {
                         const totalDebit = entry.lines.reduce(
-                            (sum, l) => sum + (parseFloat(String(l.debit)) || 0),
+                            (sum, l) =>
+                                sum + (parseFloat(String(l.debit)) || 0),
                             0,
                         );
                         const totalCredit = entry.lines.reduce(
@@ -206,12 +207,15 @@ const JournalList = ({
                                         </TableHeader>
                                         <TableBody className="divide-y divide-border">
                                             {entry.lines.map((line, index) => {
-                                                const account = accountsById.get(
-                                                    parseInt(
-                                                        String(line.accountId),
-                                                        10,
-                                                    ),
-                                                );
+                                                const account =
+                                                    accountsById.get(
+                                                        parseInt(
+                                                            String(
+                                                                line.accountId,
+                                                            ),
+                                                            10,
+                                                        ),
+                                                    );
                                                 const debitVal =
                                                     parseFloat(
                                                         String(line.debit),
@@ -222,13 +226,10 @@ const JournalList = ({
                                                     ) || 0;
 
                                                 return (
-                                                    <TableRow
-                                                        key={index}
-                                                    >
+                                                    <TableRow key={index}>
                                                         <TableCell
                                                             className={`px-5 py-2 font-medium ${
-                                                                creditVal >
-                                                                    0 &&
+                                                                creditVal > 0 &&
                                                                 debitVal === 0
                                                                     ? "pl-9"
                                                                     : ""

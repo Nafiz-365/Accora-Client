@@ -137,11 +137,11 @@ const AuthPage = ({
                 <aside className="relative hidden min-h-screen flex-col overflow-hidden bg-[#0b1621] px-12 py-10 text-white lg:flex xl:px-16">
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute -right-36 -top-32 h-[28rem] w-[28rem] rounded-full bg-teal-400/10 blur-3xl"
+                        className="pointer-events-none absolute -right-36 -top-32 h-112 w-md rounded-full bg-teal-400/10 blur-3xl"
                     />
                     <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-48 -left-36 h-[34rem] w-[34rem] rounded-full bg-cyan-500/10 blur-3xl"
+                        className="pointer-events-none absolute -bottom-48 -left-36 h-136 w-136 rounded-full bg-cyan-500/10 blur-3xl"
                     />
 
                     <Link
@@ -215,7 +215,7 @@ const AuthPage = ({
                         </Button>
                     </header>
 
-                    <div className="mx-auto flex w-full max-w-[440px] flex-1 items-center py-5 sm:py-6">
+                    <div className="mx-auto flex w-full max-w-110 flex-1 items-center py-5 sm:py-6">
                         <div className="w-full">
                             <div className="mb-5">
                                 <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">
@@ -267,7 +267,8 @@ const AuthPage = ({
                                                 onChange={(event) =>
                                                     setFormData((current) => ({
                                                         ...current,
-                                                        name: event.target.value,
+                                                        name: event.target
+                                                            .value,
                                                     }))
                                                 }
                                                 placeholder="Your name"

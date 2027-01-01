@@ -6,16 +6,16 @@ import { useTheme } from "@/hooks/use-theme";
 import { PUBLIC_HREFS } from "@/lib/routes";
 
 export default function SignInPage() {
-  const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+    const router = useRouter();
+    const { theme, toggleTheme } = useTheme();
 
-  return (
-    <AuthPage
-      theme={theme}
-      toggleTheme={toggleTheme}
-      onAuthenticated={() => {
-        router.replace(PUBLIC_HREFS.home);
-      }}
-    />
-  );
+    return (
+        <AuthPage
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onAuthenticated={() => {
+                router.replace(PUBLIC_HREFS.home);
+            }}
+        />
+    );
 }

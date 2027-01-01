@@ -8,13 +8,13 @@ import { CurrencyProvider } from "@/context/CurrencyContext";
 
 /** Global client providers, mounted once in the root layout (Salonique pattern). */
 export const AppProviders = ({ children }: { children: ReactNode }) => (
-  <MotionConfig reducedMotion="user">
-    <LazyMotion features={domAnimation} strict>
-      <AuthProvider>
-        <LedgerProvider>
-          <CurrencyProvider>{children}</CurrencyProvider>
-        </LedgerProvider>
-      </AuthProvider>
-    </LazyMotion>
-  </MotionConfig>
+    <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation} strict>
+            <AuthProvider>
+                <LedgerProvider>
+                    <CurrencyProvider>{children}</CurrencyProvider>
+                </LedgerProvider>
+            </AuthProvider>
+        </LazyMotion>
+    </MotionConfig>
 );

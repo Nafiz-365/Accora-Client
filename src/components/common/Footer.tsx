@@ -13,7 +13,7 @@ const FOOTER_LINKS: { label: string; href: string }[] = [
 const Footer = (): ReactNode => {
     return (
         <footer className="w-full shrink-0 border-t border-slate-200/70 bg-[#F8FAFC]/60 px-4 dark:border-slate-800/70 dark:bg-[#0B0F17]/60 sm:px-6 lg:px-8">
-            <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 py-3.5 sm:flex-row">
+            <div className="mx-auto flex max-w-360 flex-col items-center justify-between gap-3 py-3.5 sm:flex-row">
                 <Link
                     href={PUBLIC_HREFS.home}
                     aria-label="Accora home"

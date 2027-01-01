@@ -7,7 +7,7 @@ import AppLayout from "@/components/common/AppLayout";
  * without it, and pages stay thin (view wiring only).
  */
 export default function AppRouteLayout({
-  children,
+    children,
 }: Readonly<{ children: ReactNode }>) {
-  return <AppLayout>{children}</AppLayout>;
+    return <AppLayout>{children}</AppLayout>;
 }

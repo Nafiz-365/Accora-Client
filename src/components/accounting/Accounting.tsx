@@ -47,10 +47,22 @@ interface Placeholders {
 const getPlaceholders = (type: AccountType): Placeholders => {
     const placeholders: Record<AccountType, Placeholders> = {
         asset: { code: "e.g., 1001", name: "e.g., Cash, Accounts Receivable" },
-        liability: { code: "e.g., 2001", name: "e.g., Accounts Payable, Bank Loan" },
-        equity: { code: "e.g., 3001", name: "e.g., Owner's Capital, Retained Earnings" },
-        revenue: { code: "e.g., 4001", name: "e.g., Sales Revenue, Service Revenue" },
-        expense: { code: "e.g., 5001", name: "e.g., Rent Expense, Salary Expense" },
+        liability: {
+            code: "e.g., 2001",
+            name: "e.g., Accounts Payable, Bank Loan",
+        },
+        equity: {
+            code: "e.g., 3001",
+            name: "e.g., Owner's Capital, Retained Earnings",
+        },
+        revenue: {
+            code: "e.g., 4001",
+            name: "e.g., Sales Revenue, Service Revenue",
+        },
+        expense: {
+            code: "e.g., 5001",
+            name: "e.g., Rent Expense, Salary Expense",
+        },
     };
     return placeholders[type] || { code: "e.g., 1001", name: "Account name" };
 };
@@ -207,10 +219,7 @@ const Accounting = memo(function Accounting({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <Button
-                            type="submit"
-                            className="whitespace-nowrap"
-                        >
+                        <Button type="submit" className="whitespace-nowrap">
                             <Plus />
                             <span>Add Account</span>
                         </Button>
@@ -241,7 +250,11 @@ const Accounting = memo(function Accounting({
                             <Button
                                 key={opt.value}
                                 type="button"
-                                variant={typeFilter === opt.value ? "secondary" : "ghost"}
+                                variant={
+                                    typeFilter === opt.value
+                                        ? "secondary"
+                                        : "ghost"
+                                }
                                 size="sm"
                                 onClick={() => setTypeFilter(opt.value)}
                                 className="h-7 rounded px-3 text-xs"
@@ -270,10 +283,18 @@ const Accounting = memo(function Accounting({
                     <Table className="text-sm">
                         <TableHeader className="sticky top-0 z-10 bg-muted/50 text-xs text-muted-foreground">
                             <TableRow>
-                                <TableHead className="w-24 px-5 py-2.5">Code</TableHead>
-                                <TableHead className="px-5 py-2.5">Account Name</TableHead>
-                                <TableHead className="w-28 px-5 py-2.5">Type</TableHead>
-                                <TableHead className="w-40 px-5 py-2.5">Statement</TableHead>
+                                <TableHead className="w-24 px-5 py-2.5">
+                                    Code
+                                </TableHead>
+                                <TableHead className="px-5 py-2.5">
+                                    Account Name
+                                </TableHead>
+                                <TableHead className="w-28 px-5 py-2.5">
+                                    Type
+                                </TableHead>
+                                <TableHead className="w-40 px-5 py-2.5">
+                                    Statement
+                                </TableHead>
                                 <TableHead className="w-28 px-5 py-2.5">
                                     Normal Side
                                 </TableHead>
@@ -307,9 +328,7 @@ const Accounting = memo(function Accounting({
                                     const bal = balances[acc.id] || 0;
 
                                     return (
-                                        <TableRow
-                                            key={acc.id || acc.code}
-                                        >
+                                        <TableRow key={acc.id || acc.code}>
                                             <TableCell className="px-5 py-2.5 font-mono text-xs font-medium text-primary tabular-nums">
                                                 {acc.code}
                                             </TableCell>

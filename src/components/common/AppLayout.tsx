@@ -22,59 +22,59 @@ import type { TabId } from "@/lib/types";
  * can use useLedger()/useAuth() directly.
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  const { user, setUser } = useAuth();
-  const ledger = useLedger();
+    const pathname = usePathname();
+    const router = useRouter();
+    const { theme, toggleTheme } = useTheme();
+    const { user, setUser } = useAuth();
+    const ledger = useLedger();
 
-  const activeTab = tabFromPathname(pathname);
+    const activeTab = tabFromPathname(pathname);
 
-  const navigate = (tab: TabId) => {
-    router.push(TAB_HREFS[tab]);
-  };
+    const navigate = (tab: TabId) => {
+        router.push(TAB_HREFS[tab]);
+    };
 
-  return (
-    <SidebarProvider>
-      <Sidebar activeTab={activeTab} />
+    return (
+        <SidebarProvider>
+            <Sidebar activeTab={activeTab} />
 
-      <SidebarInset className="min-h-svh min-w-0 bg-[#F8FAFC] font-sans text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
-        <CompanyHeader
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          user={user}
-          onUpdateUser={setUser}
-          onLogout={() => {
-            void ledger
-              .clearUserData()
-              .then(() => router.replace(AUTH_HREFS.signIn));
-          }}
-          activeTab={activeTab}
-          onNavigate={navigate}
-          onNewJournalEntry={() => {
-            ledger.startNewEntry();
-            navigate("journal");
-          }}
-          accounts={ledger.accounts}
-          onNotify={ledger.showAlert}
-        />
+            <SidebarInset className="min-h-svh min-w-0 bg-[#F8FAFC] font-sans text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
+                <CompanyHeader
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
+                    user={user}
+                    onUpdateUser={setUser}
+                    onLogout={() => {
+                        void ledger
+                            .clearUserData()
+                            .then(() => router.replace(AUTH_HREFS.signIn));
+                    }}
+                    activeTab={activeTab}
+                    onNavigate={navigate}
+                    onNewJournalEntry={() => {
+                        ledger.startNewEntry();
+                        navigate("journal");
+                    }}
+                    accounts={ledger.accounts}
+                    onNotify={ledger.showAlert}
+                />
 
-        <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <AnimatePresence mode="wait" initial={false}>
-            <m.div
-              key={pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              {children}
-            </m.div>
-          </AnimatePresence>
-        </div>
+                <div className="mx-auto w-full max-w-360 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                    <AnimatePresence mode="wait" initial={false}>
+                        <m.div
+                            key={pathname}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                        >
+                            {children}
+                        </m.div>
+                    </AnimatePresence>
+                </div>
 
-        <Footer />
-      </SidebarInset>
-    </SidebarProvider>
-  );
+                <Footer />
+            </SidebarInset>
+        </SidebarProvider>
+    );
 }
